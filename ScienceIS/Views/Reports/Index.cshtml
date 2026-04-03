@@ -1,0 +1,116 @@
+@{
+    ViewData["Title"] = "Отчёты";
+    var employees = ViewBag.Employees as Microsoft.AspNetCore.Mvc.Rendering.SelectList;
+    var years = ViewBag.Years as List<int> ?? new List<int>();
+}
+
+<section class="hero-panel mb-4">
+    <div class="hero-panel__content">
+        <span class="eyebrow"><i class="bi bi-bar-chart-line me-2"></i>Аналитика и отчётность</span>
+        <h1>Отчёты по публикационной активности</h1>
+        <p>
+            Быстро формируйте отчёты по сотрудникам, по годам и общую статистику.
+            Каждый отчёт можно сразу открыть на экране или выгрузить в Excel.
+        </p>
+    </div>
+    <div class="hero-panel__actions">
+        <a asp-action="Statistics" class="btn btn-primary">
+            <i class="bi bi-graph-up-arrow me-1"></i>Открыть статистику
+        </a>
+        <a asp-action="ExportStatistics" class="btn btn-outline-primary">
+            <i class="bi bi-file-earmark-excel me-1"></i>Excel по статистике
+        </a>
+    </div>
+</section>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="report-card h-100">
+            <div class="report-card__icon bg-primary-subtle text-primary">
+                <i class="bi bi-person-lines-fill"></i>
+            </div>
+            <div class="report-card__body">
+                <h3>По сотруднику</h3>
+                <p>Список публикаций конкретного сотрудника с соавторами, журналами и годами.</p>
+                <form asp-action="ByEmployee" method="get" class="d-flex flex-column gap-3">
+                    <div>
+                        <label class="form-label">Выберите сотрудника</label>
+                        <select name="employeeId" class="form-select form-select-lg" required>
+                            <option value="">— Сотрудник —</option>
+                            @if (employees != null)
+                            {
+                                @foreach (var item in employees)
+                                {
+                                    <option value="@item.Value">@item.Text</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button type="submit" class="btn btn-primary flex-grow-1">
+                            <i class="bi bi-eye me-1"></i>Открыть отчёт
+                        </button>
+                        <button type="submit" formaction="@Url.Action("ExportByEmployee", "Reports")" class="btn btn-outline-primary flex-grow-1">
+                            <i class="bi bi-file-earmark-excel me-1"></i>Excel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="report-card h-100">
+            <div class="report-card__icon bg-success-subtle text-success">
+                <i class="bi bi-calendar2-week-fill"></i>
+            </div>
+            <div class="report-card__body">
+                <h3>По году</h3>
+                <p>Срез публикаций за выбранный год с авторами, журналами и типами публикаций.</p>
+                <form asp-action="ByYear" method="get" class="d-flex flex-column gap-3">
+                    <div>
+                        <label class="form-label">Выберите год</label>
+                        <select name="year" class="form-select form-select-lg" required>
+                            <option value="">— Год —</option>
+                            @foreach (var year in years)
+                            {
+                                <option value="@year">@year</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button type="submit" class="btn btn-primary flex-grow-1">
+                            <i class="bi bi-eye me-1"></i>Открыть отчёт
+                        </button>
+                        <button type="submit" formaction="@Url.Action("ExportByYear", "Reports")" class="btn btn-outline-primary flex-grow-1">
+                            <i class="bi bi-file-earmark-excel me-1"></i>Excel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="report-card h-100 report-card--accent">
+            <div class="report-card__icon bg-warning-subtle text-warning">
+                <i class="bi bi-pie-chart-fill"></i>
+            </div>
+            <div class="report-card__body">
+                <h3>Общая статистика</h3>
+                <p>
+                    Ключевые показатели, топ авторов, динамика по годам,
+                    распределение по типам и по журналам.
+                </p>
+                <div class="d-flex gap-2 mt-auto flex-wrap">
+                    <a asp-action="Statistics" class="btn btn-primary flex-grow-1">
+                        <i class="bi bi-bar-chart me-1"></i>Открыть
+                    </a>
+                    <a asp-action="ExportStatistics" class="btn btn-outline-primary flex-grow-1">
+                        <i class="bi bi-file-earmark-excel me-1"></i>Excel
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

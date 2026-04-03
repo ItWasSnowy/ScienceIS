@@ -1,0 +1,103 @@
+@model EmployeeReportViewModel
+@{
+    ViewData["Title"] = "Отчёт — " + Model.Employee.FullName;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Отчёты</a></li>
+        <li class="breadcrumb-item active">По сотруднику</li>
+    </ol>
+</nav>
+
+<section class="hero-panel mb-4">
+    <div class="hero-panel__content">
+        <span class="eyebrow"><i class="bi bi-person-vcard me-2"></i>Отчёт по сотруднику</span>
+        <h1>@Model.Employee.FullName</h1>
+        <p>@Model.Employee.Position</p>
+    </div>
+    <div class="hero-panel__actions">
+        <a asp-action="ExportByEmployee" asp-route-employeeId="@Model.Employee.Id" class="btn btn-primary">
+            <i class="bi bi-file-earmark-excel me-1"></i>Выгрузить в Excel
+        </a>
+        <a asp-action="Index" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-left me-1"></i>К отчётам
+        </a>
+    </div>
+</section>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="insight-card">
+            <span class="insight-card__label">Публикаций</span>
+            <div class="insight-card__value">@Model.Publications.Count</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="insight-card">
+            <span class="insight-card__label">Подразделение</span>
+            <div class="insight-card__text">@(Model.Employee.Department ?? "Не указано")</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="insight-card">
+            <span class="insight-card__label">Учёная степень</span>
+            <div class="insight-card__text">@(Model.Employee.AcademicDegree ?? "Не указана")</div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-soft">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span><i class="bi bi-table me-2"></i>Список публикаций</span>
+        <span class="badge bg-primary-subtle text-primary">@Model.Publications.Count записей</span>
+    </div>
+    <div class="card-body p-0">
+        @if (Model.Publications.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Название</th>
+                            <th>Журнал</th>
+                            <th>Год</th>
+                            <th>Соавторы</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{ int i = 1; }
+                        @foreach (var pub in Model.Publications)
+                        {
+                            <tr>
+                                <td class="text-secondary">@(i++)</td>
+                                <td>
+                                    <a asp-controller="Publications" asp-action="Details" asp-route-id="@pub.Id" class="fw-medium">
+                                        @pub.Title
+                                    </a>
+                                    @if (!string.IsNullOrWhiteSpace(pub.DOI))
+                                    {
+                                        <div class="small text-secondary mt-1">DOI: @pub.DOI</div>
+                                    }
+                                </td>
+                                <td class="text-secondary">@(pub.Journal?.Name ?? "—")</td>
+                                <td><span class="badge bg-primary-subtle text-primary">@pub.Year</span></td>
+                                <td class="text-secondary" style="font-size:.85rem">
+                                    @string.Join(", ", pub.PublicationAuthors.OrderBy(pa => pa.Order).Select(pa => pa.Employee.FullName).Where(n => n != Model.Employee.FullName))
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="bi bi-journal-x"></i>
+                <p>У сотрудника пока нет публикаций</p>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,93 @@
+@model SearchViewModel
+@{
+    ViewData["Title"] = "Поиск публикаций";
+}
+
+<div class="page-header">
+    <h1><i class="bi bi-search me-2"></i>Поиск публикаций</h1>
+    <p>Найдите публикации по автору, названию, году или журналу</p>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body p-4">
+        <form asp-action="Index" method="get">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label">Автор</label>
+                    <input asp-for="AuthorName" class="form-control" placeholder="ФИО автора..." />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Название</label>
+                    <input asp-for="Title" class="form-control" placeholder="Ключевые слова..." />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Год</label>
+                    <input asp-for="Year" class="form-control" type="number" placeholder="2024" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Журнал</label>
+                    <select asp-for="JournalId" asp-items="Model.Journals" class="form-select">
+                        <option value="">— Все —</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search me-1"></i>Найти
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.Searched)
+{
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-list-ul me-2"></i>Результаты поиска</span>
+            <span class="badge bg-primary">@Model.Results.Count</span>
+        </div>
+        <div class="card-body p-0">
+            @if (Model.Results.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Название</th>
+                                <th>Авторы</th>
+                                <th>Журнал</th>
+                                <th>Год</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var pub in Model.Results)
+                            {
+                                <tr>
+                                    <td>
+                                        <a asp-controller="Publications" asp-action="Details" asp-route-id="@pub.Id" class="fw-medium">
+                                            @pub.Title
+                                        </a>
+                                    </td>
+                                    <td class="text-secondary" style="font-size:.85rem">
+                                        @string.Join(", ", pub.PublicationAuthors.OrderBy(pa => pa.Order).Select(pa => pa.Employee.FullName))
+                                    </td>
+                                    <td class="text-secondary">@(pub.Journal?.Name ?? "—")</td>
+                                    <td><span class="badge bg-primary-subtle text-primary">@pub.Year</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <i class="bi bi-search"></i>
+                    <p>Ничего не найдено</p>
+                    <small class="text-secondary">Попробуйте изменить параметры поиска</small>
+                </div>
+            }
+        </div>
+    </div>
+}

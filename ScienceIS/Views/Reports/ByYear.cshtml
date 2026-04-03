@@ -1,0 +1,109 @@
+@model YearReportViewModel
+@{
+    ViewData["Title"] = "Отчёт за " + Model.Year + " год";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Отчёты</a></li>
+        <li class="breadcrumb-item active">По году</li>
+    </ol>
+</nav>
+
+<section class="hero-panel mb-4">
+    <div class="hero-panel__content">
+        <span class="eyebrow"><i class="bi bi-calendar3 me-2"></i>Отчёт по году</span>
+        <h1>Публикации за @Model.Year год</h1>
+        <p>Полный перечень публикаций института за выбранный период с авторами, журналами и типами публикаций.</p>
+    </div>
+    <div class="hero-panel__actions">
+        <a asp-action="ExportByYear" asp-route-year="@Model.Year" class="btn btn-primary">
+            <i class="bi bi-file-earmark-excel me-1"></i>Выгрузить в Excel
+        </a>
+        <a asp-action="Index" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-left me-1"></i>К отчётам
+        </a>
+    </div>
+</section>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="insight-card">
+            <span class="insight-card__label">Количество публикаций</span>
+            <div class="insight-card__value">@Model.Count</div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="insight-card">
+            <span class="insight-card__label">Отчётный период</span>
+            <div class="insight-card__text">@Model.Year год</div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-soft">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span><i class="bi bi-table me-2"></i>Публикации за период</span>
+        <span class="badge bg-primary-subtle text-primary">@Model.Count записей</span>
+    </div>
+    <div class="card-body p-0">
+        @if (Model.Publications.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Название</th>
+                            <th>Авторы</th>
+                            <th>Журнал</th>
+                            <th>Тип</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{ int i = 1; }
+                        @foreach (var pub in Model.Publications)
+                        {
+                            <tr>
+                                <td class="text-secondary">@(i++)</td>
+                                <td>
+                                    <a asp-controller="Publications" asp-action="Details" asp-route-id="@pub.Id" class="fw-medium">
+                                        @pub.Title
+                                    </a>
+                                    @if (!string.IsNullOrWhiteSpace(pub.DOI))
+                                    {
+                                        <div class="small text-secondary mt-1">DOI: @pub.DOI</div>
+                                    }
+                                </td>
+                                <td class="text-secondary" style="font-size:.85rem">
+                                    @string.Join(", ", pub.PublicationAuthors.OrderBy(pa => pa.Order).Select(pa => pa.Employee.FullName))
+                                </td>
+                                <td class="text-secondary">@(pub.Journal?.Name ?? "—")</td>
+                                <td>
+                                    <span class="badge bg-secondary-subtle text-secondary">
+                                        @(pub.Type switch
+                                        {
+                                            PublicationType.Article => "Статья",
+                                            PublicationType.Monograph => "Монография",
+                                            PublicationType.ConferenceAbstract => "Тезисы доклада",
+                                            PublicationType.TextBook => "Учебное пособие",
+                                            PublicationType.Patent => "Патент",
+                                            _ => "Другое"
+                                        })
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="bi bi-calendar-x"></i>
+                <p>За этот год публикаций нет</p>
+            </div>
+        }
+    </div>
+</div>

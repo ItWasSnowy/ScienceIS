@@ -1,0 +1,120 @@
+@model PublicationViewModel
+@{
+    ViewData["Title"] = "Редактирование — " + Model.Publication.Title;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Publications" asp-action="Index">Публикации</a></li>
+        <li class="breadcrumb-item active">Редактирование</li>
+    </ol>
+</nav>
+
+<div class="page-header">
+    <h1><i class="bi bi-pencil me-2"></i>Редактирование публикации</h1>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card">
+            <div class="card-body p-4">
+                <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                    <input type="hidden" asp-for="Publication.Id" />
+                    <input type="hidden" asp-for="Publication.CreatedAt" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Publication.Title" class="form-label"></label>
+                        <input asp-for="Publication.Title" class="form-control" />
+                        <span asp-validation-for="Publication.Title" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3">
+                            <label asp-for="Publication.Year" class="form-label"></label>
+                            <input asp-for="Publication.Year" class="form-control" type="number" />
+                            <span asp-validation-for="Publication.Year" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-3">
+                            <label asp-for="Publication.Type" class="form-label"></label>
+                            <select asp-for="Publication.Type" asp-items="Html.GetEnumSelectList<PublicationType>()" class="form-select"></select>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Publication.JournalId" class="form-label">Журнал</label>
+                            <select asp-for="Publication.JournalId" asp-items="Model.Journals" class="form-select">
+                                <option value="">— Выберите журнал —</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3">
+                            <label asp-for="Publication.Volume" class="form-label"></label>
+                            <input asp-for="Publication.Volume" class="form-control" />
+                        </div>
+                        <div class="col-md-3">
+                            <label asp-for="Publication.Issue" class="form-label"></label>
+                            <input asp-for="Publication.Issue" class="form-control" />
+                        </div>
+                        <div class="col-md-3">
+                            <label asp-for="Publication.Pages" class="form-label"></label>
+                            <input asp-for="Publication.Pages" class="form-control" />
+                        </div>
+                        <div class="col-md-3">
+                            <label asp-for="Publication.DOI" class="form-label"></label>
+                            <input asp-for="Publication.DOI" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Publication.Abstract" class="form-label"></label>
+                        <textarea asp-for="Publication.Abstract" class="form-control" rows="4"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Авторы</label>
+                        <select asp-for="SelectedAuthorIds" asp-items="Model.Employees" class="form-select" multiple size="5">
+                        </select>
+                        <small class="text-secondary">Удерживайте Ctrl для выбора нескольких авторов</small>
+                    </div>
+
+                    @if (Model.Publication.Files != null && Model.Publication.Files.Any())
+                    {
+                        <div class="mb-3">
+                            <label class="form-label">Прикреплённые файлы</label>
+                            <div class="list-group">
+                                @foreach (var file in Model.Publication.Files)
+                                {
+                                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>
+                                            <i class="bi bi-file-earmark me-1"></i>@file.FileName
+                                            <small class="text-secondary ms-2">(@((file.FileSize / 1024.0).ToString("N0")) КБ)</small>
+                                        </span>
+                                        <button type="submit" asp-action="DeleteFile" asp-route-id="@file.Id"
+                                                asp-route-publicationId="@Model.Publication.Id"
+                                                class="btn btn-sm btn-outline-danger" formnovalidate>
+                                            <i class="bi bi-x-lg"></i>
+                                        </button>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <div class="mb-3">
+                        <label class="form-label">Добавить файлы</label>
+                        <input asp-for="UploadedFiles" type="file" class="form-control" multiple />
+                    </div>
+
+                    <hr />
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-1"></i>Сохранить
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

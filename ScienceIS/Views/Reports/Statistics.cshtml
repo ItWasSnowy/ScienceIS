@@ -1,0 +1,198 @@
+@model StatisticsViewModel
+@{
+    ViewData["Title"] = "Статистика";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Отчёты</a></li>
+        <li class="breadcrumb-item active">Статистика</li>
+    </ol>
+</nav>
+
+<section class="hero-panel mb-4">
+    <div class="hero-panel__content">
+        <span class="eyebrow"><i class="bi bi-graph-up-arrow me-2"></i>Общая аналитика</span>
+        <h1>Статистика публикационной активности</h1>
+        <p>Сводные показатели института, динамика по годам, топ авторов, распределение по типам публикаций и ведущие журналы.</p>
+    </div>
+    <div class="hero-panel__actions">
+        <a asp-action="ExportStatistics" class="btn btn-primary">
+            <i class="bi bi-file-earmark-excel me-1"></i>Выгрузить в Excel
+        </a>
+        <a asp-action="Index" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-left me-1"></i>К отчётам
+        </a>
+    </div>
+</section>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="bi bi-file-earmark-text-fill"></i></div>
+            <div class="stat-value">@Model.TotalPublications</div>
+            <div class="stat-label">Всего публикаций</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+            <div class="stat-value">@Model.TotalEmployees</div>
+            <div class="stat-label">Сотрудников</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="bi bi-book-fill"></i></div>
+            <div class="stat-value">@Model.TotalJournals</div>
+            <div class="stat-label">Журналов</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="bi bi-calculator-fill"></i></div>
+            <div class="stat-value">@Model.AvgPublicationsPerEmployee</div>
+            <div class="stat-label">Среднее на сотрудника</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-xl-6">
+        <div class="card h-100 shadow-soft">
+            <div class="card-header">
+                <i class="bi bi-trophy me-2"></i>Топ авторов
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Автор</th>
+                                <th class="text-end">Публикаций</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{ int rank = 1; }
+                            @foreach (var author in Model.TopAuthors)
+                            {
+                                <tr>
+                                    <td>
+                                        @if (rank <= 3)
+                                        {
+                                            var medal = rank switch { 1 => "text-warning", 2 => "text-secondary", _ => "text-danger" };
+                                            <i class="bi bi-award-fill @medal"></i>
+                                        }
+                                        else
+                                        {
+                                            @rank
+                                        }
+                                    </td>
+                                    <td class="fw-medium">@author.FullName</td>
+                                    <td class="text-end">
+                                        <span class="badge bg-primary">@author.Count</span>
+                                    </td>
+                                </tr>
+                                rank++;
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-6">
+        <div class="card h-100 shadow-soft">
+            <div class="card-header">
+                <i class="bi bi-calendar3 me-2"></i>Динамика по годам
+            </div>
+            <div class="card-body">
+                @foreach (var year in Model.ByYear)
+                {
+                    var maxCount = Model.ByYear.Max(y => y.Count);
+                    var pct = maxCount > 0 ? (int)(100.0 * year.Count / maxCount) : 0;
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="fw-medium">@year.Year</span>
+                            <span class="badge bg-primary-subtle text-primary">@year.Count</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar" role="progressbar" style="width: @(pct)%; background: var(--primary)"></div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-6">
+        <div class="card h-100 shadow-soft">
+            <div class="card-header">
+                <i class="bi bi-pie-chart me-2"></i>По типу публикации
+            </div>
+            <div class="card-body">
+                @foreach (var type in Model.ByType)
+                {
+                    var totalPubs = Model.ByType.Sum(t => t.Count);
+                    var pct = totalPubs > 0 ? (int)(100.0 * type.Count / totalPubs) : 0;
+                    <div class="d-flex justify-content-between align-items-center mb-3 gap-3">
+                        <div>
+                            <span class="fw-medium">@type.TypeName</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="progress" style="width: 140px; height: 8px;">
+                                <div class="progress-bar bg-success" role="progressbar" style="width: @(pct)%"></div>
+                            </div>
+                            <span class="badge bg-secondary-subtle text-secondary">@type.Count (@(pct)%)</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-6">
+        <div class="card h-100 shadow-soft">
+            <div class="card-header">
+                <i class="bi bi-journal me-2"></i>Топ журналов
+            </div>
+            <div class="card-body p-0">
+                @if (Model.TopJournals.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Журнал</th>
+                                    <th class="text-end">Публикаций</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var journal in Model.TopJournals)
+                                {
+                                    <tr>
+                                        <td class="fw-medium">@journal.JournalName</td>
+                                        <td class="text-end">
+                                            <span class="badge bg-info-subtle text-info">@journal.Count</span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="bi bi-journal-x"></i>
+                        <p>Нет данных по журналам</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

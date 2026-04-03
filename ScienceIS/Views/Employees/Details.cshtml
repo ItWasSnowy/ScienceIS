@@ -1,0 +1,112 @@
+@model Employee
+@{
+    ViewData["Title"] = Model.FullName;
+    var publications = Model.PublicationAuthors.Select(pa => pa.Publication).ToList();
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Сотрудники</a></li>
+        <li class="breadcrumb-item active">@Model.FullName</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <div class="rounded-circle bg-primary-subtle d-inline-flex align-items-center justify-content-center mb-3"
+                     style="width:80px;height:80px;">
+                    <i class="bi bi-person-fill fs-1 text-primary"></i>
+                </div>
+                <h4 class="mb-1">@Model.FullName</h4>
+                <p class="text-secondary mb-3">@Model.Position</p>
+
+                <div class="text-start">
+                    @if (!string.IsNullOrEmpty(Model.AcademicDegree))
+                    {
+                        <div class="mb-2">
+                            <small class="text-secondary">Учёная степень</small>
+                            <div class="fw-medium">@Model.AcademicDegree</div>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.Department))
+                    {
+                        <div class="mb-2">
+                            <small class="text-secondary">Отдел</small>
+                            <div class="fw-medium">@Model.Department</div>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.Email))
+                    {
+                        <div class="mb-2">
+                            <small class="text-secondary">Email</small>
+                            <div class="fw-medium">@Model.Email</div>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.Phone))
+                    {
+                        <div class="mb-2">
+                            <small class="text-secondary">Телефон</small>
+                            <div class="fw-medium">@Model.Phone</div>
+                        </div>
+                    }
+                </div>
+
+                <hr />
+                <div class="d-flex gap-2">
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary flex-fill">
+                        <i class="bi bi-pencil me-1"></i>Редактировать
+                    </a>
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-file-earmark-text me-2"></i>Публикации (@publications.Count)</span>
+            </div>
+            <div class="card-body p-0">
+                @if (publications.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Название</th>
+                                    <th>Журнал</th>
+                                    <th>Год</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var pub in publications.OrderByDescending(p => p.Year))
+                                {
+                                    <tr>
+                                        <td>
+                                            <a asp-controller="Publications" asp-action="Details" asp-route-id="@pub.Id">
+                                                @pub.Title
+                                            </a>
+                                        </td>
+                                        <td class="text-secondary">@(pub.Journal?.Name ?? "—")</td>
+                                        <td><span class="badge bg-primary-subtle text-primary">@pub.Year</span></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="bi bi-inbox"></i>
+                        <p>Нет публикаций</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

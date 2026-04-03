@@ -1,0 +1,41 @@
+@model Publication
+@{
+    ViewData["Title"] = "Удаление публикации";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Публикации</a></li>
+        <li class="breadcrumb-item active">Удаление</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-danger">
+            <div class="card-body text-center p-4">
+                <div class="rounded-circle bg-danger-subtle d-inline-flex align-items-center justify-content-center mb-3"
+                     style="width:64px;height:64px;">
+                    <i class="bi bi-exclamation-triangle fs-3 text-danger"></i>
+                </div>
+                <h4>Удалить публикацию?</h4>
+                <p class="text-secondary mb-2">Вы собираетесь удалить:</p>
+                <h5 class="mb-1">@Model.Title</h5>
+                <p class="text-secondary">
+                    @(Model.Journal?.Name ?? "Без журнала"), @Model.Year
+                </p>
+                <p class="text-secondary small">
+                    Авторы: @string.Join(", ", Model.PublicationAuthors.OrderBy(pa => pa.Order).Select(pa => pa.Employee.FullName))
+                </p>
+
+                <form asp-action="Delete" method="post" class="d-flex gap-2 justify-content-center mt-3">
+                    <input type="hidden" asp-for="Id" />
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash me-1"></i>Удалить
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Отмена</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

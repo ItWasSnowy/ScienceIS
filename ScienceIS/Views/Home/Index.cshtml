@@ -1,0 +1,190 @@
+@{
+    ViewData["Title"] = "Главная";
+    var recentPubs = ViewBag.RecentPublications as List<Publication> ?? new List<Publication>();
+    var isAuthenticated = User.Identity?.IsAuthenticated ?? false;
+    var isManager = User.IsInRole("Manager");
+    var isWorker = User.IsInRole("Worker");
+}
+
+<section class="hero-panel mb-4">
+    <div class="hero-panel__content">
+        <span class="eyebrow"><i class="bi bi-journal-richtext me-2"></i>Научное рабочее пространство</span>
+        <h1>Система управления научными публикациями</h1>
+        <p>
+            Учёт, поиск, хранение файлов и аналитика публикационной активности сотрудников института
+            в едином современном интерфейсе.
+        </p>
+    </div>
+    <div class="hero-panel__actions">
+        <a asp-controller="Publications" asp-action="Index" class="btn btn-primary">
+            <i class="bi bi-file-earmark-text me-1"></i>Каталог публикаций
+        </a>
+        <a asp-controller="Search" asp-action="Index" class="btn btn-outline-primary">
+            <i class="bi bi-search me-1"></i>Поиск
+        </a>
+        @if (!isAuthenticated)
+        {
+            <a asp-controller="Account" asp-action="Login" class="btn btn-dark">
+                <i class="bi bi-box-arrow-in-right me-1"></i>Войти
+            </a>
+        }
+    </div>
+</section>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+            <div class="stat-value">@ViewBag.TotalEmployees</div>
+            <div class="stat-label">Сотрудников</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="bi bi-file-earmark-text-fill"></i></div>
+            <div class="stat-value">@ViewBag.TotalPublications</div>
+            <div class="stat-label">Публикаций</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="bi bi-book-fill"></i></div>
+            <div class="stat-value">@ViewBag.TotalJournals</div>
+            <div class="stat-label">Журналов</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    @if (isManager || isWorker)
+    {
+        <div class="col-md-3">
+            <a asp-controller="Employees" asp-action="Create" class="text-decoration-none">
+                <div class="card h-100 text-center p-4">
+                    <i class="bi bi-person-plus fs-2 text-primary mb-2"></i>
+                    <h6 class="mb-1">Добавить сотрудника</h6>
+                    <small class="text-secondary">Новый автор</small>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a asp-controller="Publications" asp-action="Create" class="text-decoration-none">
+                <div class="card h-100 text-center p-4">
+                    <i class="bi bi-file-earmark-plus fs-2 text-primary mb-2"></i>
+                    <h6 class="mb-1">Добавить публикацию</h6>
+                    <small class="text-secondary">Новая статья</small>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a asp-controller="Reports" asp-action="Statistics" class="text-decoration-none">
+                <div class="card h-100 text-center p-4">
+                    <i class="bi bi-graph-up fs-2 text-primary mb-2"></i>
+                    <h6 class="mb-1">Статистика</h6>
+                    <small class="text-secondary">Аналитика</small>
+                </div>
+            </a>
+        </div>
+        @if (isManager)
+        {
+            <div class="col-md-3">
+                <a asp-controller="Users" asp-action="Index" class="text-decoration-none">
+                    <div class="card h-100 text-center p-4">
+                        <i class="bi bi-person-gear fs-2 text-primary mb-2"></i>
+                        <h6 class="mb-1">Пользователи</h6>
+                        <small class="text-secondary">Роли и доступы</small>
+                    </div>
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="col-md-3">
+                <a asp-controller="Search" asp-action="Index" class="text-decoration-none">
+                    <div class="card h-100 text-center p-4">
+                        <i class="bi bi-search fs-2 text-primary mb-2"></i>
+                        <h6 class="mb-1">Поиск</h6>
+                        <small class="text-secondary">Найти публикацию</small>
+                    </div>
+                </a>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="col-md-4">
+            <a asp-controller="Publications" asp-action="Index" class="text-decoration-none">
+                <div class="card h-100 text-center p-4">
+                    <i class="bi bi-journal-text fs-2 text-primary mb-2"></i>
+                    <h6 class="mb-1">Смотреть статьи</h6>
+                    <small class="text-secondary">Публичный каталог публикаций</small>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a asp-controller="Search" asp-action="Index" class="text-decoration-none">
+                <div class="card h-100 text-center p-4">
+                    <i class="bi bi-search fs-2 text-primary mb-2"></i>
+                    <h6 class="mb-1">Поиск</h6>
+                    <small class="text-secondary">Авторы, названия, журналы</small>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a asp-controller="Account" asp-action="Register" class="text-decoration-none">
+                <div class="card h-100 text-center p-4">
+                    <i class="bi bi-person-plus fs-2 text-primary mb-2"></i>
+                    <h6 class="mb-1">Создать аккаунт</h6>
+                    <small class="text-secondary">Персональный доступ к системе</small>
+                </div>
+            </a>
+        </div>
+    }
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-clock-history me-2"></i>Последние публикации</span>
+        <a asp-controller="Publications" asp-action="Index" class="btn btn-sm btn-outline-primary">Все публикации</a>
+    </div>
+    <div class="card-body p-0">
+        @if (recentPubs.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Название</th>
+                            <th>Авторы</th>
+                            <th>Журнал</th>
+                            <th>Год</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var pub in recentPubs)
+                        {
+                            <tr>
+                                <td>
+                                    <a asp-controller="Publications" asp-action="Details" asp-route-id="@pub.Id" class="fw-medium">@pub.Title</a>
+                                </td>
+                                <td class="text-secondary">
+                                    @string.Join(", ", pub.PublicationAuthors.OrderBy(pa => pa.Order).Select(pa => pa.Employee.FullName))
+                                </td>
+                                <td class="text-secondary">@(pub.Journal?.Name ?? "—")</td>
+                                <td><span class="badge bg-primary-subtle text-primary">@pub.Year</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="bi bi-inbox"></i>
+                <p>Пока нет публикаций</p>
+                <a asp-controller="Publications" asp-action="Index" class="btn btn-primary">Открыть каталог</a>
+            </div>
+        }
+    </div>
+</div>

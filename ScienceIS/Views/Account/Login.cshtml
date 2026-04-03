@@ -1,0 +1,88 @@
+@model LoginViewModel
+@{ ViewData["Title"] = "Вход в систему"; }
+
+<div class="auth-layout">
+    <section class="auth-hero">
+        <div>
+            <span class="app-eyebrow text-white"><i class="bi bi-stars"></i> научное пространство</span>
+            <h1>Единая система управления публикациями института.</h1>
+            <p>Вход для менеджеров, сотрудников и обычных пользователей с быстрым переходом в персональное рабочее пространство.</p>
+
+            <div class="auth-highlights">
+                <div class="auth-highlight">
+                    <strong>Ролевая модель без перегрузки</strong>
+                    <div>Менеджер управляет пользователями и данными, сотрудник ведёт публикации, пользователь изучает материалы.</div>
+                </div>
+                <div class="auth-highlight">
+                    <strong>Публикации в одном месте</strong>
+                    <div>Поиск, отчёты, вложения и аналитика доступны в едином современном интерфейсе.</div>
+                </div>
+                <div class="auth-highlight">
+                    <strong>Гости тоже могут смотреть статьи</strong>
+                    <div>Публичный каталог публикаций остаётся доступным без регистрации.</div>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="inline-value-list">
+                <span class="app-role-pill"><i class="bi bi-kanban"></i>Менеджер</span>
+                <span class="app-role-pill"><i class="bi bi-person-workspace"></i>Сотрудник</span>
+                <span class="app-role-pill"><i class="bi bi-person-badge"></i>Пользователь</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="auth-card">
+        <div class="auth-card-header">
+            <h2>Вход в систему</h2>
+            <p>Введите email и пароль, чтобы открыть свою рабочую область.</p>
+        </div>
+
+        <form asp-action="Login" method="post">
+            <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+            <div asp-validation-summary="ModelOnly" class="app-alert app-alert-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label fw-semibold"></label>
+                <input asp-for="Email" class="form-control" placeholder="example@mail.ru" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label fw-semibold"></label>
+                <input asp-for="Password" class="form-control" placeholder="••••••" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <div class="form-check mb-4">
+                <input asp-for="RememberMe" class="form-check-input" />
+                <label asp-for="RememberMe" class="form-check-label"></label>
+            </div>
+
+            <button type="submit" class="btn btn-dark w-100 mb-4">
+                <i class="bi bi-box-arrow-in-right me-1"></i>Войти
+            </button>
+        </form>
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span class="text-secondary">Нет аккаунта?</span>
+            <a asp-action="Register" class="btn btn-outline-primary">
+                <i class="bi bi-person-plus me-1"></i>Регистрация
+            </a>
+        </div>
+
+        <hr class="my-4" />
+
+        <div class="small text-secondary">
+            Демо-учётные записи после запуска системы:
+            <div class="mt-2"><strong>manager@scienceis.local</strong> / <strong>Manager123!</strong></div>
+            <div><strong>worker@scienceis.local</strong> / <strong>Worker123!</strong></div>
+            <div><strong>user@scienceis.local</strong> / <strong>User123!</strong></div>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

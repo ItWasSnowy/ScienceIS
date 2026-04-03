@@ -1,0 +1,123 @@
+@model IEnumerable<UserManagementItemViewModel>
+@{
+    ViewData["Title"] = "Пользователи";
+}
+
+<div class="page-header">
+    <div>
+        <h1><i class="bi bi-people me-2 text-primary"></i>Пользователи системы</h1>
+        <div class="page-subtitle">Менеджер может просматривать аккаунты и менять роли пользователей.</div>
+    </div>
+    <span class="app-meta-chip"><i class="bi bi-shield-check"></i>@Model.Count() аккаунтов</span>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Менеджеров</div>
+        <div class="stat-value">@Model.Count(x => x.Role == ScienceIS.Models.Auth.AppRoles.Manager)</div>
+        <div class="stat-hint">Полный доступ к системе</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Сотрудников</div>
+        <div class="stat-value">@Model.Count(x => x.Role == ScienceIS.Models.Auth.AppRoles.Worker)</div>
+        <div class="stat-hint">Работа с публикациями и отчётами</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Пользователей</div>
+        <div class="stat-value">@Model.Count(x => x.Role == ScienceIS.Models.Auth.AppRoles.User)</div>
+        <div class="stat-hint">Базовый авторизованный доступ</div>
+    </div>
+</div>
+
+<div class="card surface-card table-shell">
+    <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <div>
+            <div class="section-title">Управление ролями</div>
+            <div class="text-muted small">Изменяйте роли аккуратно: менеджер открывает администрирование, сотрудник работает с данными, пользователь использует систему в базовом режиме.</div>
+        </div>
+    </div>
+    <div class="card-body">
+        @if (!Model.Any())
+        {
+            <div class="empty-state-panel">
+                <i class="bi bi-people"></i>
+                <h3 class="section-title mb-2">Пользователи не найдены</h3>
+                <p class="mb-0">После регистрации аккаунты появятся в этом списке.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Пользователь</th>
+                            <th>Email</th>
+                            <th>Текущая роль</th>
+                            <th class="text-end">Действие</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">@item.FullName</div>
+                                    @if (item.IsCurrentUser)
+                                    {
+                                        <div class="small text-secondary">Текущий аккаунт</div>
+                                    }
+                                </td>
+                                <td class="text-secondary">@item.Email</td>
+                                <td>
+                                    <span class="badge bg-primary-subtle text-primary">@item.Role</span>
+                                </td>
+                                <td class="text-end">
+                                    @if (item.IsCurrentUser)
+                                    {
+                                        <span class="text-secondary small">Сменить собственную роль нельзя</span>
+                                    }
+                                    else
+                                    {
+                                        <form asp-action="UpdateRole" method="post" class="d-inline-flex gap-2 align-items-center justify-content-end flex-wrap">
+                                            <input type="hidden" name="UserId" value="@item.Id" />
+                                            <select name="Role" class="form-select" style="min-width: 180px;">
+                                                @if (item.Role == ScienceIS.Models.Auth.AppRoles.Manager)
+                                                {
+                                                    <option value="@ScienceIS.Models.Auth.AppRoles.Manager" selected>Manager</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="@ScienceIS.Models.Auth.AppRoles.Manager">Manager</option>
+                                                }
+                                                @if (item.Role == ScienceIS.Models.Auth.AppRoles.Worker)
+                                                {
+                                                    <option value="@ScienceIS.Models.Auth.AppRoles.Worker" selected>Worker</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="@ScienceIS.Models.Auth.AppRoles.Worker">Worker</option>
+                                                }
+                                                @if (item.Role == ScienceIS.Models.Auth.AppRoles.User)
+                                                {
+                                                    <option value="@ScienceIS.Models.Auth.AppRoles.User" selected>User</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="@ScienceIS.Models.Auth.AppRoles.User">User</option>
+                                                }
+                                            </select>
+                                            <button type="submit" class="btn btn-primary btn-sm">
+                                                <i class="bi bi-arrow-repeat me-1"></i>Обновить
+                                            </button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

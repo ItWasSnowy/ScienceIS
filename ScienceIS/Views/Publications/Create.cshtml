@@ -1,0 +1,96 @@
+@model PublicationViewModel
+@{
+    ViewData["Title"] = "Добавить публикацию";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Publications" asp-action="Index">Публикации</a></li>
+        <li class="breadcrumb-item active">Добавление</li>
+    </ol>
+</nav>
+
+<div class="page-header">
+    <h1><i class="bi bi-file-earmark-plus me-2"></i>Добавить публикацию</h1>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card">
+            <div class="card-body p-4">
+                <form asp-action="Create" method="post" enctype="multipart/form-data">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Publication.Title" class="form-label"></label>
+                        <input asp-for="Publication.Title" class="form-control" placeholder="Название научной публикации" />
+                        <span asp-validation-for="Publication.Title" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3">
+                            <label asp-for="Publication.Year" class="form-label"></label>
+                            <input asp-for="Publication.Year" class="form-control" type="number" />
+                            <span asp-validation-for="Publication.Year" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-3">
+                            <label asp-for="Publication.Type" class="form-label"></label>
+                            <select asp-for="Publication.Type" asp-items="Html.GetEnumSelectList<PublicationType>()" class="form-select"></select>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Publication.JournalId" class="form-label">Журнал</label>
+                            <select asp-for="Publication.JournalId" asp-items="Model.Journals" class="form-select">
+                                <option value="">— Выберите журнал —</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3">
+                            <label asp-for="Publication.Volume" class="form-label"></label>
+                            <input asp-for="Publication.Volume" class="form-control" placeholder="Том" />
+                        </div>
+                        <div class="col-md-3">
+                            <label asp-for="Publication.Issue" class="form-label"></label>
+                            <input asp-for="Publication.Issue" class="form-control" placeholder="Номер" />
+                        </div>
+                        <div class="col-md-3">
+                            <label asp-for="Publication.Pages" class="form-label"></label>
+                            <input asp-for="Publication.Pages" class="form-control" placeholder="1-15" />
+                        </div>
+                        <div class="col-md-3">
+                            <label asp-for="Publication.DOI" class="form-label"></label>
+                            <input asp-for="Publication.DOI" class="form-control" placeholder="10.xxxx/xxxxx" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Publication.Abstract" class="form-label"></label>
+                        <textarea asp-for="Publication.Abstract" class="form-control" rows="4" placeholder="Краткое описание публикации..."></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Авторы</label>
+                        <select asp-for="SelectedAuthorIds" asp-items="Model.Employees" class="form-select" multiple size="5">
+                        </select>
+                        <small class="text-secondary">Удерживайте Ctrl для выбора нескольких авторов</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Прикрепить файлы</label>
+                        <input asp-for="UploadedFiles" type="file" class="form-control" multiple />
+                        <small class="text-secondary">Можно выбрать несколько файлов</small>
+                    </div>
+
+                    <hr />
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-1"></i>Сохранить
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
